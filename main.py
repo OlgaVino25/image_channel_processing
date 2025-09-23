@@ -1,22 +1,35 @@
-from PIL import Image, ImageOps
+from PIL import Image
+import os
 
-image = Image.open('monro.jpg')
+image_path = 'monro.jpg'
+
+
+def get_next_number(prefix='new_', extension='.jpg'):
+    counter = 1
+    while os.path.exists(f'{prefix}{counter}{extension}'):
+        counter += 1
+    return counter
+
+next_number = get_next_number()
+output_filename = f'new_{next_number}.jpg'
+
+image = Image.open(image_path)
 
 red, green, blue = image.split()
 
 cropped_r = red.crop((100, 0, red.width, red.height))
 cropped_re = red.crop((50, 0, red.width - 50, red.height))
 
-Image.blend(cropped_r, cropped_re, 0.2)
+blended_r = Image.blend(cropped_r, cropped_re, 0.2)
 
 cropped_b = blue.crop((0, 0, blue.width - 100, blue.height)) 
 cropped_bl = blue.crop((50, 0, blue.width - 50, blue.height))
 
-Image.blend(cropped_b, cropped_bl, 0.5)
+blended_b = Image.blend(cropped_b, cropped_bl, 0.5)
 
 cropped_g = green.crop((50, 0, green.width - 50, green.height))
 
-new_image = Image.merge('RGB', (Image.blend(cropped_r, cropped_re, 0.2), cropped_g, Image.blend(cropped_b, cropped_bl, 0.5))).save('new.jpg')
+new_image = Image.merge('RGB', (blended_r, cropped_g, blended_b))
+new_image.save(output_filename)
 
-image_new = Image.open('new.jpg')
-image_new.thumbnail((80, 80))
+print(f"Результат сохранен как: {output_filename}")
